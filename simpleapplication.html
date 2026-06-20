@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iraq Brain Bee Portal</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Cairo:wght@400;600;700&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        body, input, select, button, p, label {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .font-header {
+            font-family: 'Cinzel', serif;
+            letter-spacing: 0.05em;
+        }
+
+        .font-ruqaa {
+            font-family: 'Aref Ruqaa', serif;
+        }
+        
+        .small-caps {
+            font-variant-caps: small-caps;
+        }
+        
+        body {
+            background-color: #dfd5bf;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3e%3cfilter id='noiseFilter'%3e%3cturbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3e%3c/filter%3e%3crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3e%3c/svg%3e"),
+                linear-gradient(135deg, #162a35 0%, #203a3d 35%, #cfc4a2 100%);
+            background-attachment: fixed;
+        }
+        
+        .bg-brand-panel { background-color: #fcfaf4; }
+        
+        .text-ombre-gradient {
+            background: linear-gradient(135deg, #0d2535 0%, #0f3d32 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .bg-gradient-button {
+            background: linear-gradient(to right, #16384d, #0f4d3a);
+        }
+        
+        .input-focus:focus {
+            border-color: #0f4d3a;
+            outline: none;
+            box-shadow: 0 0 5px rgba(15, 77, 58, 0.3);
+        }
+
+        @keyframes subtlePulse {
+            0% { transform: scale(1); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05)); }
+            50% { transform: scale(1.03); filter: drop-shadow(0 10px 15px rgba(16, 42, 58, 0.15)); }
+            100% { transform: scale(1); filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05)); }
+        }
+        .logo-pulse {
+            animation: subtlePulse 3s ease-in-out infinite;
+        }
+
+        @keyframes syncScan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { top: 100%; opacity: 0; }
+        }
+        .sync-line {
+            content: '';
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, #0f4d3a, #16384d, transparent);
+            animation: syncScan 2.5s linear infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex items-center justify-center p-4 md:p-8" dir="ltr">
+
+    <div id="successModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
+        <div class="bg-brand-panel border-2 border-stone-200 max-w-md w-full p-8 rounded-2xl text-center shadow-2xl space-y-4">
+            <div class="text-4xl">🐝</div>
+            <h3 class="font-header text-xl font-bold text-ombre-gradient">REGISTRATION COMPLETE!</h3>
+            
+            <p class="font-ruqaa text-3xl text-slate-900 leading-relaxed pt-2" dir="rtl">
+                شكراً جزيلاً لكم على التسجيل معنا.
+            </p>
+            
+            <p class="text-sm text-slate-600 leading-relaxed px-2">
+                Thank you for applying. The participant will receive an email containing their official ID card, candidate token number, and complete orientation details very soon.
+            </p>
+            <button onclick="window.location.reload()" class="w-full mt-2 bg-gradient-button text-white font-bold py-2.5 px-4 rounded-lg hover:opacity-95 transition text-xs tracking-wider">Close & Refresh</button>
+        </div>
+    </div>
+
+    <div class="w-full max-w-2xl bg-brand-panel border border-[#cbd5e1]/40 rounded-2xl p-6 md:p-10 shadow-2xl my-6">
+        
+        <header class="text-center mb-8 border-b border-stone-200 pb-6">
+            <div class="flex justify-center mb-4 relative mx-auto w-28 h-28">
+                <div class="absolute inset-0 sync-line z-10 pointer-events-none"></div>
+                <img id="portal-logo" 
+                     src="https://ldxbsbdrjxuqhcaefbtu.supabase.co/storage/v1/object/sign/public-assets/logo.jpg.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV9jMWZlMThlZi05MGM5LTRiOGQtOGZjMi1jOTljNzUyOGM4MjUiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJwdWJsaWMtYXNzZXRzL2xvZ28uanBnLnBuZyIsInNjb3BlIjoiZG93bmxvYWQiLCJpYXQiOjE3ODE5NjIzMTEsImV4cCI6MTgxMzQ5ODMxMX0.CbJaY0MIm_2VdO-a0RWHHSLvwReArYpPdZM_nKWBK84" 
+                     alt="Iraq Brain Bee Logo" 
+                     onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden')" 
+                     class="h-28 w-28 object-contain logo-pulse relative z-0">
+                <div id="logo-fallback" class="hidden h-28 w-28 bg-gradient-to-tr from-[#0f4d3a] to-[#16384d] rounded-full flex items-center justify-center shadow-md logo-pulse relative z-0">
+                    <span class="text-4xl text-white">🐝</span>
+                </div>
+            </div>
+            
+            <h1 id="config-org-title" class="font-header text-3xl md:text-4xl font-black text-ombre-gradient mb-1">IRAQ BRAIN BEE</h1>
+            <p id="config-camp-title" class="font-header text-[11px] tracking-widest text-slate-500 font-bold small-caps">National Student Registration Portal</p>
+            
+            <p class="font-ruqaa text-2xl text-slate-700 mt-4 max-w-lg mx-auto leading-relaxed" dir="rtl">
+                أهلاً وسهلاً بكم في المنصة الرسمية للتسجيل للأولمبياد الوطني.
+            </p>
+        </header>
+
+        <form id="applicationForm" class="space-y-6" dir="rtl">
+            <div>
+                <div class="flex items-center space-x-reverse space-x-2 mb-3 border-r-2 border-[#0f4d3a] pr-2">
+                    <span class="text-[#0f4d3a]">⬡</span>
+                    <h2 class="text-sm text-ombre-gradient font-bold tracking-wide">القسم الأول: المعطيات الشخصية للمرشح</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">الاسم الأول للطالب:</label>
+                        <input type="text" id="firstName" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">اسم الأب والجد (اسم العائلة):</label>
+                        <input type="text" id="lastName" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-xs">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">البريد الإلكتروني الرسمي للتواصل:</label>
+                        <input type="email" id="studentEmail" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-left dir-ltr text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">رقم الهاتف المحمول (الواتساب):</label>
+                        <input type="text" id="studentPhone" placeholder="07XXXXXXXXX" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-left dir-ltr text-xs">
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center space-x-reverse space-x-2 mb-3 border-r-2 border-[#0f4d3a] pr-2">
+                    <span class="text-[#0f4d3a]">⬡</span>
+                    <h2 class="text-sm text-ombre-gradient font-bold tracking-wide">القسم الثاني: الحالة الأكاديمية والموقع الجغرافي</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">المحافظة:</label>
+                        <select id="governorateSelect" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-xs cursor-pointer">
+                            <option value="">اختر المحافظة...</option>
+                            <option value="الأنبار">الأنبار</option>
+                            <option value="بابل">بابل</option>
+                            <option value="بغداد">بغداد</option>
+                            <option value="البصرة">البصرة</option>
+                            <option value="حلبجة">حلبجة</option>
+                            <option value="دهوك">دهوك</option>
+                            <option value="القادسية">القادسية (الديوانية)</option>
+                            <option value="ديالى">ديالى</option>
+                            <option value="ذي قار">ذي قار</option>
+                            <option value="أربيل">أربيل</option>
+                            <option value="السليمانية">السليمانية</option>
+                            <option value="صلاح الدين">صلاح الدين</option>
+                            <option value="كركوك">كركوك</option>
+                            <option value="كربلاء">كربلاء المقدسة</option>
+                            <option value="المثنى">المثنى</option>
+                            <option value="ميسان">ميسان</option>
+                            <option value="النجف">النجف الأشرف</option>
+                            <option value="نينوى">نينوى</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">القضاء أو المدينة السكنية:</label>
+                        <input type="text" id="cityInput" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-xs">
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">اسم المدرسة الحالية بالكامل:</label>
+                    <input type="text" id="schoolInput" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-xs">
+                </div>
+                <div class="mt-3">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">آخر شهادة وزارية رسمية حصلت عليها:</label>
+                    <select id="achievementSelect" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-xs cursor-pointer">
+                        <option value="">اختر الشهادة الحالية...</option>
+                        <option value="6">الشهادة الوزارية للمرحلة الابتدائية (الصف السادس الابتدائي)</option>
+                        <option value="9">الشهادة الوزارية للمرحلة المتوسطة (الصف الثالث المتوسط)</option>
+                        <option value="12">الشهادة الوزارية للمرحلة الإعدادية (الصف السادس الإعدادي)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center space-x-reverse space-x-2 mb-3 border-r-2 border-[#0f4d3a] pr-2">
+                    <span class="text-[#0f4d3a]">⬡</span>
+                    <h2 class="text-sm text-ombre-gradient font-bold tracking-wide">القسم الثالث: وثائق التحقق الرسمية</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">رقم البطاقة الوطنية الموحدة (12 رقم):</label>
+                        <input type="text" id="nationalID" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-center text-xs tracking-widest">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">تاريخ الميلاد الرسمي:</label>
+                        <input type="date" id="dob" required class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-center text-xs">
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">تحميل صورة الهوية / البطاقة الموحدة (الوجه الأمامي) - اختياري:</label>
+                    <input type="file" accept="image/*" class="w-full bg-white/60 text-slate-700 border border-stone-200 rounded-lg p-2 text-xs file:bg-[#0f4d3a] file:text-white file:font-semibold file:px-3 file:py-1 file:rounded file:mr-4 file:cursor-pointer hover:file:opacity-90">
+                </div>
+            </div>
+
+            <div id="guardianSection" class="hidden bg-stone-100/70 border-2 border-dashed border-stone-300 rounded-xl p-4 md:p-6 space-y-4">
+                <div class="flex items-center justify-between border-b border-stone-200 pb-2">
+                    <h3 class="text-sm text-ombre-gradient font-bold">تفويض ولي الأمر الشرعي والقانوني</h3>
+                    <span class="bg-[#0f4d3a]/10 text-[#0f4d3a] text-[10px] px-2.5 py-0.5 rounded-full border border-[#0f4d3a]/20 font-bold">العمر دون الـ 18</span>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">نظراً لأن عمر المتقدم أقل من 18 عاماً، يُشترط الحصول على موافقة ولي الأمر القانونية لإكمال عملية التسجيل في الأولمبياد الوطني.</p>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">اسم ولي الأمر الثلاثي بالكامل:</label>
+                    <input type="text" id="guardianName" class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-xs">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">رقم البطاقة الوطنية لولي الأمر (12 رقم):</label>
+                        <input type="text" id="guardianID" class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-center text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">رقم العائلة المطبوع خلف البطاقة:</label>
+                        <input type="text" id="familyNumber" class="w-full bg-white/90 border border-stone-300 rounded-lg p-2.5 input-focus text-slate-900 text-center text-xs">
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4" dir="ltr">
+                <button type="button" id="verifyBtn" class="w-full bg-gradient-button text-white font-header tracking-wider uppercase text-xs font-bold py-3 px-4 rounded-lg transition duration-200 shadow-md hover:opacity-95 small-caps">Verify Credentials & Generate Candidate ID</button>
+            </div>
+        </form>
+
+        <div id="interlockGate" class="hidden mt-6 bg-white border-2 border-[#0f4d3a]/30 rounded-xl p-6 text-center space-y-4 shadow-lg">
+            <div class="inline-flex text-2xl mb-2">🐝</div>
+            <h3 class="text-sm text-ombre-gradient font-bold">Verification Successful & Qualified</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Your data match check passes guidelines safely. To finalize safely without credentials missing later, copy your uniquely parsed candidate key to unblock final server transmission.</p>
+            <div class="bg-stone-50 border border-stone-200 rounded-lg p-4 flex flex-col items-center justify-center space-y-2">
+                <span class="text-xs text-stone-500 font-mono tracking-widest uppercase font-bold">Your Candidate Token ID:</span>
+                <span id="generatedToken" class="text-2xl font-bold tracking-widest text-slate-900 font-mono">IQ-BEE-2026-XXXX</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <button type="button" id="copyTokenBtn" class="bg-slate-700 hover:bg-slate-800 text-white py-2.5 px-4 rounded-lg font-bold text-xs transition shadow-sm">📋 Copy Candidate Token</button>
+                <button type="button" id="finalSubmitBtn" disabled class="bg-gradient-button text-white disabled:opacity-30 disabled:cursor-not-allowed font-header font-bold text-xs tracking-wider py-2.5 px-4 rounded-lg transition small-caps shadow-sm">Complete Final Submission</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CONFIG = {
+            ORGANIZATION_NAME_EN: "NeuroQuest Iraq",
+            CHAMPIONSHIP_TITLE_EN: "Iraq National Brain Bee Championship 2026",
+            REGISTRATION_STATUS: "ACTIVE"
+        };
+
+        // INTEGRATED SUPABASE KEYS
+        const SUPABASE_URL = "https://ldxbsbdrjxuqhcaefbtu.supabase.co"; 
+        const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxkeGJzYmRyanh1cWhjYWVmYnR1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE5NjIzMTF9.y1R49fVlD7cW8QyY2M_0V_3F28wZq0-r_0FwM39_Fp0";
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const dobInput = document.getElementById('dob');
+        const guardianSection = document.getElementById('guardianSection');
+        let isMinor = false;
+        let calculatedAge = 0;
+
+        dobInput.addEventListener('change', function() {
+            if (!this.value) return;
+            const birthDate = new Date(this.value);
+            const currentDate = new Date(); 
+            calculatedAge = currentDate.getFullYear() - birthDate.getFullYear();
+            const monthDiff = currentDate.getMonth() - birthDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && currentDate.getDate() < birthDate.getDate())) { calculatedAge--; }
+
+            if (calculatedAge < 13) {
+                alert("Sorry, global guidelines restrict registration to candidates aged 13 or older.");
+                this.value = '';
+                guardianSection.classList.add('hidden');
+                isMinor = false;
+            } else if (calculatedAge >= 13 && calculatedAge < 18) {
+                guardianSection.classList.remove('hidden');
+                isMinor = true;
+                setGuardianRequirements(true);
+            } else {
+                guardianSection.classList.add('hidden');
+                isMinor = false;
+                setGuardianRequirements(false);
+            }
+        });
+
+        function setGuardianRequirements(isRequired) {
+            ['guardianName', 'guardianID', 'familyNumber'].forEach(id => {
+                const el = document.getElementById(id);
+                if (isRequired) el.setAttribute('required', 'true');
+                else el.removeAttribute('required');
+            });
+        }
+
+        const verifyBtn = document.getElementById('verifyBtn');
+        const interlockGate = document.getElementById('interlockGate');
+        const finalSubmitBtn = document.getElementById('finalSubmitBtn');
+        const copyTokenBtn = document.getElementById('copyTokenBtn');
+        let tokenCopied = false;
+        let calculatedTokenID = "";
+
+        verifyBtn.addEventListener('click', function() {
+            const phone = document.getElementById('studentPhone').value.trim();
+            const studentNatID = document.getElementById('nationalID').value.trim();
+            const achievement = document.getElementById('achievementSelect').value;
+            const form = document.getElementById('applicationForm');
+            
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            if (phone.length !== 11 || !phone.startsWith('07')) {
+                alert("Error: Iraqi Mobile lines must be exactly 11 digits starting with 07.");
+                return;
+            }
+            if (studentNatID.length !== 12 || isNaN(studentNatID)) {
+                alert("Error: Candidate National ID token requires exactly 12 continuous digits.");
+                return;
+            }
+
+            const eduLevel = parseInt(achievement);
+
+            if (calculatedAge >= 13 && calculatedAge <= 15) {
+                if (eduLevel === 9 || eduLevel === 12) {
+                    alert("Verification mismatch: Current age parameter does not correspond to the selected higher academic level.");
+                    return;
+                }
+            }
+            if (calculatedAge >= 15 && calculatedAge <= 17) {
+                if (eduLevel === 6) {
+                    alert("Sorry, candidates in this age bracket require intermediate or high school enrollment milestones.");
+                    return;
+                }
+            }
+            if (calculatedAge >= 18 && calculatedAge <= 19) {
+                if (eduLevel !== 12) {
+                    alert("Sorry, adult track applicants (18-19) require active High School graduation status milestones.");
+                    return;
+                }
+            }
+
+            if (isMinor) {
+                const guardianID = document.getElementById('guardianID').value.trim();
+                const familyNumber = document.getElementById('familyNumber').value.trim();
+                if (guardianID.length !== 12 || isNaN(guardianID)) {
+                    alert("Error: Guardian National Identification requires 12 continuous numeric digits.");
+                    return;
+                }
+                if (studentNatID === guardianID) {
+                    alert("Security Interlock Mismatch: Student National Card cannot match Guardian National Identification card number.");
+                    return;
+                }
+                if (familyNumber === studentNatID || familyNumber === guardianID) {
+                    alert("Error: Family structural index key cannot duplicate direct personal identifiers.");
+                    return;
+                }
+            }
+
+            const uniqueSuffix = Math.floor(1000 + Math.random() * 9000);
+            calculatedTokenID = `IQ-BEE-2026-${uniqueSuffix}`;
+            document.getElementById('generatedToken').innerText = calculatedTokenID;
+
+            interlockGate.classList.remove('hidden');
+            verifyBtn.disabled = true;
+            verifyBtn.innerText = "Processing checks...";
+            interlockGate.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        copyTokenBtn.addEventListener('click', function() {
+            const tokenText = document.getElementById('generatedToken').innerText;
+            navigator.clipboard.writeText(tokenText).then(() => {
+                alert("Token saved to clipboard! Submission gateway unlocked.");
+                tokenCopied = true;
+                finalSubmitBtn.removeAttribute('disabled');
+                copyTokenBtn.innerText = "✅ Saved";
+            });
+        });
+
+        finalSubmitBtn.addEventListener('click', async function() {
+            if (!tokenCopied) {
+                alert("Gateway Exception: Copy token index parameter first.");
+                return;
+            }
+
+            finalSubmitBtn.disabled = true;
+            finalSubmitBtn.innerText = "Transmitting metrics...";
+
+            const payload = {
+                candidate_id: calculatedTokenID,
+                first_name: document.getElementById('firstName').value.trim(),
+                last_name: document.getElementById('lastName').value.trim(),
+                email: document.getElementById('studentEmail').value.trim(),
+                phone: document.getElementById('studentPhone').value.trim(),
+                governorate: document.getElementById('governorateSelect').value,
+                city: document.getElementById('cityInput').value.trim(),
+                school_name: document.getElementById('schoolInput').value.trim(),
+                academic_achievement: document.getElementById('achievementSelect').value,
+                national_id: document.getElementById('nationalID').value.trim(),
+                date_of_birth: document.getElementById('dob').value,
+                guardian_name: isMinor ? document.getElementById('guardianName').value.trim() : null,
+                guardian_id: isMinor ? document.getElementById('guardianID').value.trim() : null,
+                family_number:
